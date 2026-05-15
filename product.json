@@ -1,0 +1,192 @@
+{
+  "products": [
+    {
+      "id": "PROD-004",
+      "name": "新疆阿克苏冰糖心苹果（特级）",
+      "productionDate": "2025-11-05",
+      "expiryDate": "2026-03-05",
+      "manufacturer": {
+        "name": "西域优果农业合作社",
+        "address": "新疆维吾尔自治区阿克苏地区红旗坡农场",
+        "contact": "0997-6688333"
+      },
+      "quality": {
+        "grade": "特级",
+        "certification": "地理标志产品 / 绿色食品认证",
+        "testResults": [
+          { "item": "果径", "result": "85mm以上", "standard": "合格" },
+          { "item": "糖度", "result": "18.2°Bx", "standard": "合格" },
+          { "item": "农药残留", "result": "未检出", "standard": "合格" },
+          { "item": "重金属", "result": "低于限量值", "standard": "合格" }
+        ]
+      },
+      "logistics": [
+        { "time": "2025-11-05 09:00", "location": "新疆阿克苏·种植基地", "status": "🍎 人工采摘" },
+        { "time": "2025-11-05 16:00", "location": "新疆阿克苏·分选中心", "status": "🔍 智能分选" },
+        { "time": "2025-11-06 08:00", "location": "新疆阿克苏·包装车间", "status": "📦 气调保鲜包装" },
+        { "time": "2025-11-07 20:00", "location": "陕西西安·冷链中转仓", "status": "🚛 冷链干线运输" },
+        { "time": "2025-11-09 14:00", "location": "北京·新发地果蔬市场", "status": "🏪 批发分销" },
+        { "time": "2025-11-11 10:00", "location": "各大商超·生鲜区", "status": "🏪 终端上架" }
+      ],
+      "conclusion": "该苹果产自新疆阿克苏核心产区，经人工精挑细选和智能分选，糖度高、口感佳。全程冷链运输，保鲜效果良好，各项检测指标符合绿色食品标准，品质新鲜，请放心购买。"
+    },
+    {
+      "id": "PROD-005",
+      "name": "澳洲安格斯冰鲜牛排（原切）",
+      "productionDate": "2025-11-20",
+      "expiryDate": "2026-01-18",
+      "manufacturer": {
+        "name": "澳牛国际食品（上海）有限公司",
+        "address": "中国（上海）自由贸易试验区外高桥保税区富特西一路477号",
+        "contact": "021-50678888"
+      },
+      "quality": {
+        "grade": "M5+ 和牛等级",
+        "certification": "HALAL清真认证 / 澳洲肉类规格标准",
+        "testResults": [
+          { "item": "大理石花纹等级", "result": "M5+", "standard": "合格" },
+          { "item": "肉色等级", "result": "3级（鲜红色）", "standard": "合格" },
+          { "item": "微生物指标", "result": "菌落总数≤10⁴ CFU/g", "standard": "合格" },
+          { "item": "瘦肉精检测", "result": "未检出", "standard": "合格" },
+          { "item": "核酸检测（新冠）", "result": "阴性", "standard": "合格" }
+        ]
+      },
+      "logistics": [
+        { "time": "2025-11-20 06:00", "location": "澳大利亚·昆士兰州牧场", "status": "🐂 屠宰分割" },
+        { "time": "2025-11-20 18:00", "location": "澳大利亚·布里斯班冷库", "status": "❄️ 速冻排酸" },
+        { "time": "2025-11-21 10:00", "location": "澳大利亚·布里斯班港口", "status": "📦 真空包装" },
+        { "time": "2025-11-22 14:00", "location": "海运途中", "status": "🚢 冷链海运" },
+        { "time": "2025-11-28 08:00", "location": "上海·洋山保税港区", "status": "🏗 报关检疫" },
+        { "time": "2025-11-29 16:00", "location": "上海·冷链配送中心", "status": "🚛 城市配送" },
+        { "time": "2025-12-01 10:00", "location": "全国·高端超市/电商仓", "status": "🏪 上架销售" }
+      ],
+      "conclusion": "该产品为澳洲原切冰鲜牛排，具备完整的进口报关手续和检验检疫证明。大理石花纹达到M5+等级，肉质鲜嫩多汁。全程-18℃冷链运输，微生物及疫病检测均合格，符合国家进口食品安全标准，请安心享用。"
+    },
+    {
+      "id": "PROD-006",
+      "name": "有机婴幼儿营养米粉",
+      "productionDate": "2026-02-10",
+      "expiryDate": "2027-08-10",
+      "manufacturer": {
+        "name": "贝因优营养食品有限公司",
+        "address": "江西省南昌市小蓝经济技术开发区富山大道888号",
+        "contact": "0791-85771234"
+      },
+      "quality": {
+        "grade": "特级",
+        "certification": "婴幼儿谷类辅助食品生产许可 / 有机产品认证",
+        "testResults": [
+          { "item": "蛋白质", "result": "7.2g/100g", "standard": "合格" },
+          { "item": "铁含量", "result": "5.8mg/100g", "standard": "合格" },
+          { "item": "维生素A", "result": "350μg RE/100g", "standard": "合格" },
+          { "item": "黄曲霉毒素B1", "result": "未检出", "standard": "合格" },
+          { "item": "铅", "result": "0.03mg/kg", "standard": "合格" },
+          { "item": "菌落总数", "result": "≤1000 CFU/g", "standard": "合格" }
+        ]
+      },
+      "logistics": [
+        { "time": "2026-02-10 07:00", "location": "江西·有机水稻种植基地", "status": "🌾 有机稻谷收割" },
+        { "time": "2026-02-11 09:00", "location": "江西南昌·米粉加工车间", "status": "⚙️ 精细研磨" },
+        { "time": "2026-02-12 11:00", "location": "江西南昌·质检实验室", "status": "🔬 全项目检测" },
+        { "time": "2026-02-13 15:00", "location": "江西南昌·包装车间", "status": "📦 充氮锁鲜包装" },
+        { "time": "2026-02-15 08:00", "location": "华中·区域物流仓", "status": "🚛 分拨配送" },
+        { "time": "2026-02-17 12:00", "location": "全国·母婴连锁门店", "status": "🏪 终端销售" }
+      ],
+      "conclusion": "本产品采用有机大米为原料，严格按照婴幼儿谷类辅助食品国家标准生产。从种植到加工全程有机可追溯，营养物质强化配比科学，微生物及重金属等安全指标均优于国家标准，特别适合6个月以上宝宝食用。"
+    },
+    {
+      "id": "PROD-007",
+      "name": "有机纯牛奶（全脂）",
+      "productionDate": "2026-04-02",
+      "expiryDate": "2026-10-02",
+      "manufacturer": {
+        "name": "圣牧高科乳业有限公司",
+        "address": "内蒙古自治区巴彦淖尔市磴口县圣牧大道1号",
+        "contact": "0478-4218999"
+      },
+      "quality": {
+        "grade": "优级",
+        "certification": "有机产品认证 / 欧盟有机认证",
+        "testResults": [
+          { "item": "蛋白质", "result": "3.6g/100mL", "standard": "合格" },
+          { "item": "脂肪", "result": "4.0g/100mL", "standard": "合格" },
+          { "item": "菌落总数", "result": "≤1万 CFU/mL", "standard": "合格" },
+          { "item": "三聚氰胺", "result": "未检出", "standard": "合格" },
+          { "item": "体细胞数", "result": "≤20万/mL", "standard": "合格" }
+        ]
+      },
+      "logistics": [
+        { "time": "2026-04-02 05:00", "location": "内蒙古·磴口有机牧场", "status": "🐄 机械挤奶" },
+        { "time": "2026-04-02 08:00", "location": "内蒙古·乳品加工厂", "status": "⚙️ UHT灭菌" },
+        { "time": "2026-04-03 10:00", "location": "内蒙古·质检中心", "status": "🔬 全项检测" },
+        { "time": "2026-04-04 14:00", "location": "内蒙古·包装车间", "status": "📦 无菌灌装" },
+        { "time": "2026-04-06 08:00", "location": "华北·区域物流仓", "status": "🚛 冷链运输" },
+        { "time": "2026-04-08 09:00", "location": "全国·商超/便利店", "status": "🏪 上架销售" }
+      ],
+      "conclusion": "该产品源自内蒙古有机牧场，奶牛全程有机饲养，不使用激素和抗生素。牛奶经过UHT灭菌处理，蛋白质和脂肪含量均高于国家标准，口感醇厚，适合全家饮用。"
+    },
+    {
+      "id": "PROD-008",
+      "name": "手工酿造酱油（零添加）",
+      "productionDate": "2025-12-15",
+      "expiryDate": "2027-12-15",
+      "manufacturer": {
+        "name": "千年酱园食品有限公司",
+        "address": "四川省泸州市江阳区酒城大道二段99号",
+        "contact": "0830-6117555"
+      },
+      "quality": {
+        "grade": "特级",
+        "certification": "地理标志产品 / 非物质文化遗产工艺",
+        "testResults": [
+          { "item": "氨基酸态氮", "result": "1.2g/100mL", "standard": "合格（特级≥0.8）" },
+          { "item": "食盐含量", "result": "15.8g/100mL", "standard": "合格" },
+          { "item": "苯甲酸", "result": "未检出", "standard": "合格" },
+          { "item": "黄曲霉毒素", "result": "未检出", "standard": "合格" },
+          { "item": "微生物指标", "result": "符合酿造酱油标准", "standard": "合格" }
+        ]
+      },
+      "logistics": [
+        { "time": "2025-12-15 08:00", "location": "四川泸州·大豆种植基地", "status": "🌱 非转基因大豆采收" },
+        { "time": "2025-12-16 09:00", "location": "四川泸州·制曲车间", "status": "🧫 传统制曲" },
+        { "time": "2025-12-18 10:00", "location": "四川泸州·晒场", "status": "☀️ 古法晒露发酵" },
+        { "time": "2026-03-20 11:00", "location": "四川泸州·压榨车间", "status": "🏭 压榨取油" },
+        { "time": "2026-03-25 14:00", "location": "四川泸州·灭菌灌装线", "status": "📦 高温灭菌灌装" },
+        { "time": "2026-03-28 09:00", "location": "西南·仓储中心", "status": "🚛 分拨运输" },
+        { "time": "2026-04-02 10:00", "location": "全国·大型超市/生鲜平台", "status": "🏪 上架销售" }
+      ],
+      "conclusion": "该产品采用传统高盐稀态工艺，以非转基因大豆为原料，经过180天以上的天然晒露发酵。无添加防腐剂、色素和鲜味剂，氨基酸态氮含量远超特级标准，酱香浓郁，风味纯正，是居家烹饪的理想选择。"
+    },
+    {
+      "id": "PROD-009",
+      "name": "冻干速溶咖啡粉",
+      "productionDate": "2026-03-01",
+      "expiryDate": "2028-03-01",
+      "manufacturer": {
+        "name": "云咖优品（普洱）有限公司",
+        "address": "云南省普洱市思茅区木乃河工业园区",
+        "contact": "0879-2166789"
+      },
+      "quality": {
+        "grade": "优质",
+        "certification": "雨林联盟认证 / 云南小粒咖啡地理标志",
+        "testResults": [
+          { "item": "咖啡因含量", "result": "1.8%", "standard": "合格" },
+          { "item": "水分", "result": "3.2%", "standard": "合格" },
+          { "item": "丙烯酰胺", "result": "低于欧盟基准值", "standard": "合格" },
+          { "item": "重金属", "result": "未超标", "standard": "合格" },
+          { "item": "赭曲霉毒素A", "result": "未检出", "standard": "合格" }
+        ]
+      },
+      "logistics": [
+        { "time": "2026-03-01 06:00", "location": "云南普洱·咖啡种植园", "status": "🌿 咖啡鲜果采摘" },
+        { "time": "2026-03-02 08:00", "location": "云南普洱·初加工厂", "status": "⚙️ 湿法脱皮发酵" },
+        { "time": "2026-03-05 10:00", "location": "云南普洱·烘焙车间", "status": "🔥 中深度烘焙" },
+        { "time": "2026-03-06 12:00", "location": "云南普洱·冻干车间", "status": "❄️ 真空冷冻干燥" },
+        { "time": "2026-03-08 14:00", "location": "云南昆明·物流总仓", "status": "🚛 全国分拨" },
+        { "time": "2026-03-11 09:00", "location": "线上电商/线下商超", "status": "🏪 终端销售" }
+      ],
+      "conclusion": "本产品精选云南普洱高海拔阿拉比卡咖啡豆，采用冻干工艺锁住原始风味，0添加蔗糖和植脂末。冷热水均可速溶，口感均衡柔和，带有坚果与焦糖香气，适宜居家、办公及旅行场景。"
+    }
+  ]
+}

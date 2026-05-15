@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>食品溯源系统 - 扫一扫知来源</title>
+    <!-- jsQR 二维码识别库 -->
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js">
+    </script>
+    <!-- QRCode.js 生成二维码库 -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js">
+    </script>
+    <style>
+        :root {
+            --primary: #2ecc71;
+            --primary-dark: #27ae60;
+            --primary-light: #e8f8f0;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --bg: #f0f4f3;
+            --card-bg: #ffffff;
+            --text: #2c3e50;
+            --text-secondary: #5a6c7d;
+            --text-light: #8899a6;
+            --border: #e0e8e4;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.1);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --radius-xs: 8px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --font-mono: 'SF Mono', 'Cascadia Code', 'Consolas', 'Monaco', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: -180px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 700px;
+            height: 700px;
+            background: radial-gradient(circle at center, rgba(46, 204, 113, 0.08) 0%, rgba(46, 204, 113, 0.02) 50%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .app-container {
+            max-width: 560px;
+            margin: 0 auto;
+            padding: 16px 16px 40px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            padding: 28px 20px 18px;
+            position: relative;
+        }
+        .header .logo-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 56px;
+            height: 56px;
+            background: var(--primary);
+            border-radius: 50%;
+            margin-bottom: 12px;
+            box-shadow: 0 8px 28px rgba(46, 204, 113, 0.3);
+            animation: logoPulse 3s ease-in-out infinite;
+        }
+        @keyframes logoPulse {
+            0%,
+            100% {
+                box-shadow: 0 8px 28px rgba(46, 204, 113, 0.3);
+            }
+            50% {
+                box-shadow: 0 8px 38px rgba(46, 204, 113, 0.5);
+            }
+        }
+        .header .logo-icon svg {
+            width: 28px;
+            height: 28px;
+            fill: #fff;
+        }
+        .header h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: -0.5px;
+        }
+        .header .subtitle {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+            font-weight: 400;
+        }
+
+        .tab-switcher {
+            display: flex;
+            background: var(--card-bg);
+            border-radius: 30px;
+            padding: 4px;
+            margin-bottom: 18px;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 12px;
+            z-index: 10;
+            border: 1px solid var(--border);
+        }
+        .tab-switcher button {
+            flex: 1;
+            padding: 11px 16px;
+            border: none;
+            background: transparent;
+            border-radius: 26px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            transition: var(--transition);
+            white-space: nowrap;
+            letter-spacing: 0.3px;
+            position: relative;
+        }
+        .tab-switcher button.active {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(46, 204, 113, 0.35);
+        }
+        .tab-switcher button:hover:not(.active) {
+            color: var(--text);
+            background: rgba(46, 204, 113, 0.06);
+        }
+
+        .panel {
+            display: none;
+            animation: fadeSlideIn 0.4s ease;
+        }
+        .panel.active {
+            display: block;
+        }
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            transition: var(--transition);
+        }
+        .card:hover {
+            box-shadow: var(--shadow-lg);
+        }
+
+        .scanner-wrapper {
+            position: relative;
+            border-radius: var(--radius);
+            overflow: hidden;
+            background: #1a1a1a;
+            aspect-ratio: 1 / 1;
+            max-height: 420px;
+            margin: 0 auto 16px;
+            box-shadow: var(--shadow-lg);
+            border: 3px solid transparent;
+            transition: var(--transition);
+        }
+        .scanner-wrapper.scanning {
+            border-color: var(--primary);
+        }
+        .scanner-wrapper.found {
+            border-color: var(--primary);
+            animation: scanSuccess 0.6s ease;
+        }
+        @keyframes scanSuccess {
+            0%,
+            100% {
+                box-shadow: var(--shadow-lg);
+            }
+            50% {
+                box-shadow: 0 0 0 16px rgba(46, 204, 113, 0.25), var(--shadow-lg);
+            }
+        }
+        .scanner-wrapper video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .scanner-wrapper canvas {
+            display: none;
+        }
+        .scan-overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .scan-frame {
+            width: 65%;
+            height: 65%;
+            border: 2.5px dashed rgba(255, 255, 255, 0.7);
+            border-radius: 16px;
+            position: relative;
+            animation: scanLine 2s ease-in-out infinite;
+        }
+        @keyframes scanLine {
+            0%,
+            100% {
+                border-color: rgba(255, 255, 255, 0.5);
+            }
+            50% {
+                border-color: rgba(46, 204, 113, 0.9);
+            }
+        }
+        .scan-frame::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 10%;
+            right: 10%;
+            height: 2px;
+            background: var(--primary);
+            border-radius: 2px;
+            animation: scanMoveVertical 2s ease-in-out infinite;
+            box-shadow: 0 0 10px rgba(46, 204, 113, 0.8);
+        }
+        @keyframes scanMoveVertical {
+            0% {
+                top: 5%;
+                opacity: 0;
+            }
+            20% {
+                opacity: 1;
+            }
+            80% {
+                opacity: 1;
+            }
+            100% {
+                top: 90%;
+                opacity: 0;
+            }
+        }
+        .scan-status {
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .scan-status .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ccc;
+            animation: dotBlink 1.2s ease-in-out infinite;
+        }
+        .scan-status .dot.active {
+            background: var(--primary);
+            box-shadow: 0 0 8px rgba(46, 204, 113, 0.6);
+        }
+        @keyframes dotBlink {
+            0%,
+            100% {
+                opacity: 0.3;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: var(--transition);
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+            text-decoration: none;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 6px 20px rgba(46, 204, 113, 0.3);
+        }
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 28px rgba(46, 204, 113, 0.4);
+        }
+        .btn-primary:active {
+            transform: translateY(0);
+            box-shadow: 0 4px 14px rgba(46, 204, 113, 0.3);
+        }
+        .btn-outline {
+            background: #fff;
+            color: var(--primary-dark);
+            border: 2px solid var(--primary);
+        }
+        .btn-outline:hover {
+            background: var(--primary-light);
+            transform: translateY(-2px);
+        }
+        .btn-danger {
+            background: #fff;
+            color: var(--danger);
+            border: 2px solid var(--danger);
+        }
+        .btn-danger:hover {
+            background: #fef2f2;
+        }
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 0.8rem;
+            border-radius: 22px;
+        }
+        .btn-block {
+            width: 100%;
+            justify-content: center;
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .input-group input {
+            flex: 1;
+            min-width: 160px;
+            padding: 13px 18px;
+            border: 2px solid var(--border);
+            border-radius: 30px;
+            font-size: 0.95rem;
+            transition: var(--transition);
+            background: #f9fbfa;
+            color: var(--text);
+            letter-spacing: 0.5px;
+            font-family: var(--font-mono);
+        }
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 6px rgba(46, 204, 113, 0.08);
+            background: #fff;
+        }
+        .input-group input::placeholder {
+            color: #bcc7c2;
+            font-family: inherit;
+            letter-spacing: 0;
+        }
+
+        .product-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        .product-icon {
+            flex-shrink: 0;
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            background: var(--primary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+        }
+        .product-title h2 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: -0.3px;
+            line-height: 1.2;
+        }
+        .product-title .pid {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            font-family: var(--font-mono);
+            background: #f5f7f6;
+            padding: 3px 10px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-top: 4px;
+        }
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+        .badge-success {
+            background: #e8f8f0;
+            color: #1a7a4c;
+        }
+        .badge-info {
+            background: #e8f4fd;
+            color: #1a5f8a;
+        }
+        .badge-warning {
+            background: #fef9e7;
+            color: #8a6d1a;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        @media (max-width: 400px) {
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .info-item {
+            background: #f9fbfa;
+            border-radius: var(--radius-xs);
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+        }
+        .info-item .label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-light);
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+        .info-item .value {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .manufacturer-card {
+            background: #f9fbfa;
+            border-radius: var(--radius-xs);
+            padding: 14px 16px;
+            border: 1px solid var(--border);
+            margin-bottom: 14px;
+        }
+        .manufacturer-card .m-name {
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--text);
+        }
+        .manufacturer-card .m-detail {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .quality-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            margin-top: 8px;
+        }
+        .quality-table th,
+        .quality-table td {
+            padding: 9px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        .quality-table th {
+            background: #f9fbfa;
+            font-weight: 700;
+            color: var(--text);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+        .quality-table .result-pass {
+            color: #1a7a4c;
+            font-weight: 600;
+        }
+        .quality-grade {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #fffbe6;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: #8a6d1a;
+            border: 1px solid #f0e5a0;
+            margin-bottom: 10px;
+        }
+        .quality-grade .star {
+            color: #f39c12;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 32px;
+            margin: 10px 0 6px;
+        }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 14px;
+            top: 8px;
+            bottom: 8px;
+            width: 3px;
+            background: linear-gradient(to bottom, var(--primary), #a0d9b8);
+            border-radius: 2px;
+        }
+        .timeline-item {
+            position: relative;
+            padding-bottom: 20px;
+            animation: fadeSlideIn 0.5s ease forwards;
+            opacity: 0;
+        }
+        .timeline-item:nth-child(1) {
+            animation-delay: 0.05s;
+        }
+        .timeline-item:nth-child(2) {
+            animation-delay: 0.1s;
+        }
+        .timeline-item:nth-child(3) {
+            animation-delay: 0.15s;
+        }
+        .timeline-item:nth-child(4) {
+            animation-delay: 0.2s;
+        }
+        .timeline-item:nth-child(5) {
+            animation-delay: 0.25s;
+        }
+        .timeline-item:nth-child(6) {
+            animation-delay: 0.3s;
+        }
+        .timeline-item:nth-child(7) {
+            animation-delay: 0.35s;
+        }
+        .timeline-item:nth-child(8) {
+            animation-delay: 0.4s;
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -22px;
+            top: 6px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #fff;
+            border: 3px solid var(--primary);
+            z-index: 2;
+            transition: var(--transition);
+        }
+        .timeline-item:last-child::before {
+            background: var(--primary);
+            box-shadow: 0 0 0 6px rgba(46, 204, 113, 0.2);
+            animation: nodePulse 2s ease-in-out infinite;
+        }
+        @keyframes nodePulse {
+            0%,
+            100% {
+                box-shadow: 0 0 0 4px rgba(46, 204, 113, 0.2);
+            }
+            50% {
+                box-shadow: 0 0 0 10px rgba(46, 204, 113, 0.08);
+            }
+        }
+        .timeline-item:last-child {
+            padding-bottom: 0;
+        }
+        .timeline-item .tl-time {
+            font-size: 0.75rem;
+            color: var(--text-light);
+            font-weight: 500;
+            letter-spacing: 0.4px;
+        }
+        .timeline-item .tl-location {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        .timeline-item .tl-status {
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--text);
+            margin-top: 1px;
+        }
+
+        .conclusion-box {
+            background: linear-gradient(135deg, #e8f8f0 0%, #f0faf4 100%);
+            border: 2px solid #c3e8d3;
+            border-radius: var(--radius-sm);
+            padding: 18px 20px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-top: 14px;
+        }
+        .conclusion-box .icon-circle {
+            flex-shrink: 0;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: #fff;
+        }
+        .conclusion-box .conclusion-text {
+            font-weight: 600;
+            color: #1a5c3a;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        /* 二维码容器样式 */
+        .qrcode-section {
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 2px dashed var(--border);
+            text-align: center;
+        }
+        .qrcode-section .qrcode-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .qrcode-wrapper {
+            display: inline-block;
+            padding: 12px;
+            background: #fff;
+            border-radius: var(--radius-sm);
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            border: 1px solid var(--border);
+        }
+        .qrcode-wrapper canvas,
+        .qrcode-wrapper img {
+            display: block;
+            margin: 0 auto;
+            border-radius: 6px;
+        }
+        .qrcode-hint {
+            font-size: 0.72rem;
+            color: var(--text-light);
+            margin-top: 8px;
+            letter-spacing: 0.3px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-light);
+        }
+        .empty-state .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 12px;
+            opacity: 0.6;
+        }
+        .empty-state p {
+            font-size: 0.9rem;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2c3e50;
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            z-index: 100;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+            animation: toastIn 0.4s ease, toastOut 0.4s ease 2.6s forwards;
+            pointer-events: none;
+            letter-spacing: 0.3px;
+        }
+        @keyframes toastIn {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+        @keyframes toastOut {
+            from {
+                opacity: 1;
+            }
+            to {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-20px);
+            }
+        }
+        .toast.error {
+            background: #e74c3c;
+        }
+
+        @media (min-width: 768px) {
+            .app-container {
+                max-width: 640px;
+                padding: 20px 24px 48px;
+            }
+            .info-grid {
+                grid-template-columns: 1fr 1fr 1fr;
+            }
+            .scanner-wrapper {
+                max-height: 480px;
+                aspect-ratio: 4/3;
+            }
+        }
+        @media (max-width: 380px) {
+            .header h1 {
+                font-size: 1.3rem;
+            }
+            .tab-switcher button {
+                font-size: 0.78rem;
+                padding: 10px 10px;
+            }
+            .btn {
+                padding: 10px 18px;
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <header class="header">
+            <div class="logo-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
+                </svg>
+            </div>
+            <h1>食品溯源查询</h1>
+            <p class="subtitle">扫码或输入编号，追溯食品来源</p>
+        </header>
+
+        <div class="tab-switcher" id="tabSwitcher">
+            <button class="active" data-tab="scan">📷 扫码识别</button>
+            <button data-tab="manual">🔍 手动查询</button>
+        </div>
+
+        <div class="panel active" id="panel-scan">
+            <div class="card">
+                <div class="scan-status" id="scanStatus">
+                    <span class="dot" id="statusDot"></span>
+                    <span id="statusText">准备扫描</span>
+                </div>
+                <div class="scanner-wrapper" id="scannerWrapper">
+                    <video id="video" playsinline autoplay muted></video>
+                    <canvas id="canvas"></canvas>
+                    <div class="scan-overlay">
+                        <div class="scan-frame"></div>
+                    </div>
+                </div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                    <button class="btn btn-primary btn-block" id="btnStartScan" onclick="startScanner()">
+                        📷 开始扫描
+                    </button>
+                    <button class="btn btn-outline btn-sm" id="btnStopScan" onclick="stopScanner()" style="display:none;flex:1;">
+                        ⏹ 停止
+                    </button>
+                    <button class="btn btn-outline btn-sm" id="btnSwitchCam" onclick="switchCamera()" style="display:none;flex:1;">
+                        🔄 切换摄像头
+                    </button>
+                </div>
+                <p style="text-align:center;font-size:0.75rem;color:var(--text-light);margin-top:10px;">
+                    将二维码对准框内，系统将自动识别
+                </p>
+            </div>
+        </div>
+
+        <div class="panel" id="panel-manual">
+            <div class="card">
+                <p style="font-weight:600;margin-bottom:10px;font-size:0.9rem;color:var(--text-secondary);">
+                    🆔 输入产品编号进行查询
+                </p>
+                <div class="input-group">
+                    <input type="text" id="manualInput" placeholder="例如：PROD-004" autocomplete="off">
+                    <button class="btn btn-primary" onclick="searchByManual()">查询</button>
+                </div>
+                <p style="font-size:0.75rem;color:var(--text-light);margin-top:8px;">
+                    支持产品ID：PROD-004、PROD-005、PROD-006
+                </p>
+            </div>
+        </div>
+
+        <div id="resultArea" style="display:none;"></div>
+
+        <div id="emptyState" class="card empty-state">
+            <div class="empty-icon">📦</div>
+            <p><strong>暂无查询结果</strong></p>
+            <p style="font-size:0.8rem;">请扫描二维码或输入产品编号</p>
+        </div>
+
+        <div id="loadingIndicator" style="display:none;text-align:center;padding:30px;">
+            <div style="display:inline-block;width:36px;height:36px;border:4px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin 0.8s linear infinite;"></div>
+            <p style="margin-top:10px;color:var(--text-secondary);font-size:0.85rem;">正在加载产品数据...</p>
+        </div>
+        <style>
+            @keyframes spin {
+                to {
+                    transform: rotate(360deg);
+                }
+            }
+        </style>
+    </div>
+
+    <div id="toastContainer"></div>
+
+    <script>
+        (function() {
+            let allProducts = [];
+            let currentStream = null;
+            let scanAnimationId = null;
+            let isScanning = false;
+            let facingMode = 'environment';
+            let lastScannedCode = null;
+            let lastScanTime = 0;
+            let currentQrCode = null; // 保存当前生成的二维码实例，用于清除
+
+            const tabSwitcher = document.getElementById('tabSwitcher');
+            const panelScan = document.getElementById('panel-scan');
+            const panelManual = document.getElementById('panel-manual');
+            const videoEl = document.getElementById('video');
+            const canvasEl = document.getElementById('canvas');
+            const scannerWrapper = document.getElementById('scannerWrapper');
+            const scanStatus = document.getElementById('scanStatus');
+            const statusDot = document.getElementById('statusDot');
+            const statusText = document.getElementById('statusText');
+            const btnStartScan = document.getElementById('btnStartScan');
+            const btnStopScan = document.getElementById('btnStopScan');
+            const btnSwitchCam = document.getElementById('btnSwitchCam');
+            const manualInput = document.getElementById('manualInput');
+            const resultArea = document.getElementById('resultArea');
+            const emptyState = document.getElementById('emptyState');
+            const loadingIndicator = document.getElementById('loadingIndicator');
+            const toastContainer = document.getElementById('toastContainer');
+
+            function showToast(message, type = '') {
+                const toast = document.createElement('div');
+                toast.className = 'toast ' + type;
+                toast.textContent = message;
+                toastContainer.appendChild(toast);
+                setTimeout(() => {
+                    if (toast.parentNode) toast.parentNode.removeChild(toast);
+                }, 3200);
+            }
+
+            function showLoading() {
+                loadingIndicator.style.display = 'block';
+                resultArea.style.display = 'none';
+                emptyState.style.display = 'none';
+            }
+
+            function hideLoading() {
+                loadingIndicator.style.display = 'none';
+            }
+
+            async function loadProductData() {
+                try {
+                    const response = await fetch('./product.json');
+                    if (!response.ok) throw new Error('HTTP ' + response.status);
+                    const data = await response.json();
+                    if (data && data.products && Array.isArray(data.products)) {
+                        allProducts = data.products;
+                        console.log('✅ 成功加载product.json，共', allProducts.length, '个产品');
+                        return true;
+                    } else {
+                        throw new Error('JSON格式错误：缺少products数组');
+                    }
+                } catch (err) {
+                    console.warn('⚠️ 无法加载product.json，使用内置备用数据。错误:', err.message);
+                    allProducts = getFallbackProducts();
+                    console.log('📦 已加载备用数据，共', allProducts.length, '个产品');
+                    showToast('⚠️ 未检测到product.json，使用演示数据', '');
+                    return false;
+                }
+            }
+
+            function getFallbackProducts() {
+                return [
+                    {
+                        "id": "PROD-004",
+                        "name": "新疆阿克苏冰糖心苹果（特级）",
+                        "productionDate": "2025-11-05",
+                        "expiryDate": "2026-03-05",
+                        "manufacturer": {
+                            "name": "西域优果农业合作社",
+                            "address": "新疆维吾尔自治区阿克苏地区红旗坡农场",
+                            "contact": "0997-6688333"
+                        },
+                        "quality": {
+                            "grade": "特级",
+                            "certification": "地理标志产品 / 绿色食品认证",
+                            "testResults": [
+                                { "item": "果径", "result": "85mm以上", "standard": "合格" },
+                                { "item": "糖度", "result": "18.2°Bx", "standard": "合格" },
+                                { "item": "农药残留", "result": "未检出", "standard": "合格" },
+                                { "item": "重金属", "result": "低于限量值", "standard": "合格" }
+                            ]
+                        },
+                        "logistics": [
+                            { "time": "2025-11-05 09:00", "location": "新疆阿克苏·种植基地", "status": "🍎 人工采摘" },
+                            { "time": "2025-11-05 16:00", "location": "新疆阿克苏·分选中心", "status": "🔍 智能分选" },
+                            { "time": "2025-11-06 08:00", "location": "新疆阿克苏·包装车间", "status": "📦 气调保鲜包装" },
+                            { "time": "2025-11-07 20:00", "location": "陕西西安·冷链中转仓", "status": "🚛 冷链干线运输" },
+                            { "time": "2025-11-09 14:00", "location": "北京·新发地果蔬市场", "status": "🏪 批发分销" },
+                            { "time": "2025-11-11 10:00", "location": "各大商超·生鲜区", "status": "🏪 终端上架" }
+                        ],
+                        "conclusion": "该苹果产自新疆阿克苏核心产区，经人工精挑细选和智能分选，糖度高、口感佳。全程冷链运输，保鲜效果良好，各项检测指标符合绿色食品标准，品质新鲜，请放心购买。"
+                    },
+                    {
+                        "id": "PROD-005",
+                        "name": "澳洲安格斯冰鲜牛排（原切）",
+                        "productionDate": "2025-11-20",
+                        "expiryDate": "2026-01-18",
+                        "manufacturer": {
+                            "name": "澳牛国际食品（上海）有限公司",
+                            "address": "中国（上海）自由贸易试验区外高桥保税区富特西一路477号",
+                            "contact": "021-50678888"
+                        },
+                        "quality": {
+                            "grade": "M5+ 和牛等级",
+                            "certification": "HALAL清真认证 / 澳洲肉类规格标准",
+                            "testResults": [
+                                { "item": "大理石花纹等级", "result": "M5+", "standard": "合格" },
+                                { "item": "肉色等级", "result": "3级（鲜红色）", "standard": "合格" },
+                                { "item": "微生物指标", "result": "菌落总数≤10⁴ CFU/g", "standard": "合格" },
+                                { "item": "瘦肉精检测", "result": "未检出", "standard": "合格" },
+                                { "item": "核酸检测（新冠）", "result": "阴性", "standard": "合格" }
+                            ]
+                        },
+                        "logistics": [
+                            { "time": "2025-11-20 06:00", "location": "澳大利亚·昆士兰州牧场", "status": "🐂 屠宰分割" },
+                            { "time": "2025-11-20 18:00", "location": "澳大利亚·布里斯班冷库", "status": "❄️ 速冻排酸" },
+                            { "time": "2025-11-21 10:00", "location": "澳大利亚·布里斯班港口", "status": "📦 真空包装" },
+                            { "time": "2025-11-22 14:00", "location": "海运途中", "status": "🚢 冷链海运" },
+                            { "time": "2025-11-28 08:00", "location": "上海·洋山保税港区", "status": "🏗 报关检疫" },
+                            { "time": "2025-11-29 16:00", "location": "上海·冷链配送中心", "status": "🚛 城市配送" },
+                            { "time": "2025-12-01 10:00", "location": "全国·高端超市/电商仓", "status": "🏪 上架销售" }
+                        ],
+                        "conclusion": "该产品为澳洲原切冰鲜牛排，具备完整的进口报关手续和检验检疫证明。大理石花纹达到M5+等级，肉质鲜嫩多汁。全程-18℃冷链运输，微生物及疫病检测均合格，符合国家进口食品安全标准，请安心享用。"
+                    },
+                    {
+                        "id": "PROD-006",
+                        "name": "有机婴幼儿营养米粉",
+                        "productionDate": "2026-02-10",
+                        "expiryDate": "2027-08-10",
+                        "manufacturer": {
+                            "name": "贝因优营养食品有限公司",
+                            "address": "江西省南昌市小蓝经济技术开发区富山大道888号",
+                            "contact": "0791-85771234"
+                        },
+                        "quality": {
+                            "grade": "特级",
+                            "certification": "婴幼儿谷类辅助食品生产许可 / 有机产品认证",
+                            "testResults": [
+                                { "item": "蛋白质", "result": "7.2g/100g", "standard": "合格" },
+                                { "item": "铁含量", "result": "5.8mg/100g", "standard": "合格" },
+                                { "item": "维生素A", "result": "350μg RE/100g", "standard": "合格" },
+                                { "item": "黄曲霉毒素B1", "result": "未检出", "standard": "合格" },
+                                { "item": "铅", "result": "0.03mg/kg", "standard": "合格" },
+                                { "item": "菌落总数", "result": "≤1000 CFU/g", "standard": "合格" }
+                            ]
+                        },
+                        "logistics": [
+                            { "time": "2026-02-10 07:00", "location": "江西·有机水稻种植基地", "status": "🌾 有机稻谷收割" },
+                            { "time": "2026-02-11 09:00", "location": "江西南昌·米粉加工车间", "status": "⚙️ 精细研磨" },
+                            { "time": "2026-02-12 11:00", "location": "江西南昌·质检实验室", "status": "🔬 全项目检测" },
+                            { "time": "2026-02-13 15:00", "location": "江西南昌·包装车间", "status": "📦 充氮锁鲜包装" },
+                            { "time": "2026-02-15 08:00", "location": "华中·区域物流仓", "status": "🚛 分拨配送" },
+                            { "time": "2026-02-17 12:00", "location": "全国·母婴连锁门店", "status": "🏪 终端销售" }
+                        ],
+                        "conclusion": "本产品采用有机大米为原料，严格按照婴幼儿谷类辅助食品国家标准生产。从种植到加工全程有机可追溯，营养物质强化配比科学，微生物及重金属等安全指标均优于国家标准，特别适合6个月以上宝宝食用。"
+                    }
+                ];
+            }
+
+            tabSwitcher.addEventListener('click', function(e) {
+                const btn = e.target.closest('button');
+                if (!btn) return;
+                const tabName = btn.dataset.tab;
+
+                tabSwitcher.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+                if (tabName === 'scan') {
+                    panelScan.classList.add('active');
+                } else {
+                    panelManual.classList.add('active');
+                    if (isScanning) stopScanner();
+                }
+            });
+
+            async function startScanner() {
+                if (isScanning) return;
+
+                if (typeof jsQR === 'undefined') {
+                    showToast('⚠️ 二维码识别库加载中，请稍后重试', 'error');
+                    setTimeout(() => {
+                        if (typeof jsQR === 'undefined') {
+                            showToast('❌ 无法加载识别库，请检查网络连接或使用手动查询', 'error');
+                        } else {
+                            startScanner();
+                        }
+                    }, 2000);
+                    return;
+                }
+
+                try {
+                    const constraints = {
+                        video: {
+                            facingMode: facingMode,
+                            width: { ideal: 640 },
+                            height: { ideal: 640 }
+                        },
+                        audio: false
+                    };
+                    currentStream = await navigator.mediaDevices.getUserMedia(constraints);
+                    videoEl.srcObject = currentStream;
+                    videoEl.setAttribute('playsinline', '');
+                    videoEl.setAttribute('autoplay', '');
+                    videoEl.muted = true;
+                    await videoEl.play();
+
+                    isScanning = true;
+                    scannerWrapper.classList.add('scanning');
+                    statusDot.classList.add('active');
+                    statusText.textContent = '正在扫描中...';
+                    btnStartScan.style.display = 'none';
+                    btnStopScan.style.display = 'inline-flex';
+                    btnSwitchCam.style.display = 'inline-flex';
+                    lastScannedCode = null;
+                    lastScanTime = 0;
+
+                    scanLoop();
+                    console.log('📷 摄像头已启动，开始扫描二维码...');
+                } catch (err) {
+                    console.error('摄像头启动失败:', err);
+                    if (err.name === 'NotAllowedError') {
+                        showToast('❌ 摄像头权限被拒绝，请在浏览器设置中允许', 'error');
+                    } else if (err.name === 'NotFoundError') {
+                        showToast('❌ 未检测到摄像头设备', 'error');
+                    } else if (err.name === 'NotReadableError') {
+                        showToast('❌ 摄像头被占用，请关闭其他应用后重试', 'error');
+                    } else {
+                        showToast('❌ 摄像头启动失败: ' + err.message, 'error');
+                    }
+                    resetScannerUI();
+                }
+            }
+
+            function scanLoop() {
+                if (!isScanning) return;
+
+                const videoWidth = videoEl.videoWidth;
+                const videoHeight = videoEl.videoHeight;
+
+                if (videoWidth > 0 && videoHeight > 0) {
+                    canvasEl.width = videoWidth;
+                    canvasEl.height = videoHeight;
+                    const ctx = canvasEl.getContext('2d');
+                    ctx.drawImage(videoEl, 0, 0, videoWidth, videoHeight);
+                    const imageData = ctx.getImageData(0, 0, videoWidth, videoHeight);
+
+                    const code = jsQR(imageData.data, videoWidth, videoHeight, {
+                        inversionAttempts: 'dontInvert',
+                    });
+
+                    if (code && code.data) {
+                        const now = Date.now();
+                        if (code.data !== lastScannedCode || (now - lastScanTime) > 3000) {
+                            lastScannedCode = code.data;
+                            lastScanTime = now;
+                            console.log('🎯 识别到二维码:', code.data);
+                            handleScannedCode(code.data);
+                        }
+                    }
+                }
+
+                scanAnimationId = requestAnimationFrame(scanLoop);
+            }
+
+            function handleScannedCode(rawData) {
+                let productId = null;
+
+                const trimmed = rawData.trim();
+
+                try {
+                    const json = JSON.parse(trimmed);
+                    if (json.pid) productId = json.pid;
+                    if (json.id) productId = json.id;
+                    if (json.productId) productId = json.productId;
+                } catch (e) {}
+
+                if (!productId && (trimmed.startsWith('http://') || trimmed.startsWith('https://'))) {
+                    try {
+                        const url = new URL(trimmed);
+                        productId = url.searchParams.get('pid') || url.searchParams.get('id') || url.searchParams.get('productId');
+                        if (!productId) {
+                            const pathParts = url.pathname.split('/').filter(Boolean);
+                            const lastPart = pathParts[pathParts.length - 1];
+                            if (lastPart && /^[A-Z]+-\d+$/i.test(lastPart)) {
+                                productId = lastPart;
+                            }
+                        }
+                    } catch (e) {}
+                }
+
+                if (!productId && /^[A-Za-z]+-\d+$/i.test(trimmed)) {
+                    productId = trimmed;
+                }
+
+                if (!productId) {
+                    const match = trimmed.match(/([A-Za-z]+-\d{3,})/);
+                    if (match) productId = match[1];
+                }
+
+                if (productId) {
+                    productId = productId.toUpperCase().trim();
+                    showToast('✅ 识别成功: ' + productId, '');
+                    scannerWrapper.classList.add('found');
+                    setTimeout(() => scannerWrapper.classList.remove('found'), 800);
+                    displayProduct(productId);
+                    pauseScanBriefly();
+                } else {
+                    console.log('⚠️ 无法从二维码中提取产品ID，原始内容:', trimmed);
+                    showToast('⚠️ 未识别的二维码格式，请确认二维码内容', 'error');
+                }
+            }
+
+            function pauseScanBriefly() {
+                if (!isScanning) return;
+                const wasScanning = isScanning;
+                isScanning = false;
+                if (scanAnimationId) {
+                    cancelAnimationFrame(scanAnimationId);
+                    scanAnimationId = null;
+                }
+                statusText.textContent = '已识别，稍后继续...';
+                statusDot.classList.remove('active');
+                setTimeout(() => {
+                    if (wasScanning && currentStream) {
+                        isScanning = true;
+                        statusText.textContent = '正在扫描中...';
+                        statusDot.classList.add('active');
+                        scanLoop();
+                    }
+                }, 1500);
+            }
+
+            function stopScanner() {
+                isScanning = false;
+                if (scanAnimationId) {
+                    cancelAnimationFrame(scanAnimationId);
+                    scanAnimationId = null;
+                }
+                if (currentStream) {
+                    currentStream.getTracks().forEach(track => track.stop());
+                    currentStream = null;
+                }
+                videoEl.srcObject = null;
+                scannerWrapper.classList.remove('scanning', 'found');
+                resetScannerUI();
+                console.log('📷 摄像头已停止');
+            }
+
+            function resetScannerUI() {
+                statusDot.classList.remove('active');
+                statusText.textContent = '准备扫描';
+                btnStartScan.style.display = 'inline-flex';
+                btnStopScan.style.display = 'none';
+                btnSwitchCam.style.display = 'none';
+                isScanning = false;
+            }
+
+            async function switchCamera() {
+                facingMode = (facingMode === 'environment') ? 'user' : 'environment';
+                console.log('🔄 切换摄像头到:', facingMode);
+                if (currentStream) {
+                    currentStream.getTracks().forEach(track => track.stop());
+                    currentStream = null;
+                }
+                if (scanAnimationId) {
+                    cancelAnimationFrame(scanAnimationId);
+                    scanAnimationId = null;
+                }
+                videoEl.srcObject = null;
+                isScanning = false;
+                setTimeout(() => startScanner(), 300);
+            }
+
+            function searchByManual() {
+                const inputVal = manualInput.value.trim();
+                if (!inputVal) {
+                    showToast('⚠️ 请输入产品编号', 'error');
+                    manualInput.focus();
+                    return;
+                }
+                const productId = inputVal.toUpperCase();
+                displayProduct(productId);
+            }
+
+            manualInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    searchByManual();
+                }
+            });
+
+            // 生成产品专属二维码
+            function generateProductQRCode(productId) {
+                const qrContainer = document.getElementById('qrcode-container');
+                if (!qrContainer) return;
+
+                // 清除旧的二维码
+                qrContainer.innerHTML = '';
+
+                // 构造溯源链接（当前页面地址 + pid参数）
+                const currentUrl = new URL(window.location.href);
+                currentUrl.searchParams.set('pid', productId);
+                const qrContent = currentUrl.toString();
+
+                try {
+                    new QRCode(qrContainer, {
+                        text: qrContent,
+                        width: 150,
+                        height: 150,
+                        colorDark: '#2c3e50',
+                        colorLight: '#ffffff',
+                        correctLevel: QRCode.CorrectLevel.M
+                    });
+                    console.log('📱 已为产品 ' + productId + ' 生成溯源二维码');
+                } catch (e) {
+                    console.error('生成二维码失败:', e);
+                    qrContainer.innerHTML = '<p style="color:#e74c3c;font-size:0.8rem;">二维码生成失败</p>';
+                }
+            }
+
+            function displayProduct(productId) {
+                if (!allProducts || allProducts.length === 0) {
+                    showToast('⚠️ 产品数据未加载，请刷新页面', 'error');
+                    return;
+                }
+
+                const product = allProducts.find(p => p.id.toUpperCase() === productId.toUpperCase());
+
+                if (!product) {
+                    showToast('❌ 未找到产品: ' + productId + '，请检查编号是否正确', 'error');
+                    resultArea.style.display = 'none';
+                    emptyState.style.display = 'block';
+                    manualInput.style.borderColor = '#e74c3c';
+                    setTimeout(() => { manualInput.style.borderColor = ''; }, 1500);
+                    return;
+                }
+
+                renderProduct(product);
+                resultArea.style.display = 'block';
+                emptyState.style.display = 'none';
+                resultArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                console.log('📋 展示产品:', product.name);
+
+                // 延迟生成二维码，确保DOM已渲染
+                setTimeout(() => generateProductQRCode(product.id), 100);
+            }
+
+            function renderProduct(product) {
+                const formatDate = (dateStr) => {
+                    if (!dateStr) return '未知';
+                    const d = new Date(dateStr);
+                    if (isNaN(d.getTime())) return dateStr;
+                    return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日';
+                };
+
+                const expiryDate = new Date(product.expiryDate);
+                const now = new Date();
+                const daysUntilExpiry = Math.ceil((expiryDate - now) / (1000 * 60 * 60 * 24));
+                let expiryBadge = '';
+                let expiryClass = '';
+                if (daysUntilExpiry < 0) {
+                    expiryBadge = '已过期';
+                    expiryClass = 'badge-warning';
+                } else if (daysUntilExpiry <= 30) {
+                    expiryBadge = '临近过期（' + daysUntilExpiry + '天）';
+                    expiryClass = 'badge-warning';
+                } else if (daysUntilExpiry <= 90) {
+                    expiryBadge = '保质期内';
+                    expiryClass = 'badge-info';
+                } else {
+                    expiryBadge = '保质期充足';
+                    expiryClass = 'badge-success';
+                }
+
+                let qualityRows = '';
+                if (product.quality && product.quality.testResults && Array.isArray(product.quality.testResults)) {
+                    qualityRows = product.quality.testResults.map(tr => `
+                        <tr>
+                            <td>${tr.item}</td>
+                            <td>${tr.result}</td>
+                            <td><span class="result-pass">${tr.standard}</span></td>
+                        </tr>
+                    `).join('');
+                }
+
+                let timelineItems = '';
+                if (product.logistics && Array.isArray(product.logistics)) {
+                    timelineItems = product.logistics.map((log, index) => `
+                        <div class="timeline-item" style="animation-delay:${0.05 + index * 0.06}s;">
+                            <div class="tl-time">${log.time}</div>
+                            <div class="tl-location">📍 ${log.location}</div>
+                            <div class="tl-status">${log.status}</div>
+                        </div>
+                    `).join('');
+                }
+
+                const html = `
+                    <div class="card" style="animation: fadeSlideIn 0.5s ease;">
+                        <div class="product-header">
+                            <div class="product-icon">🛒</div>
+                            <div class="product-title">
+                                <h2>${product.name}</h2>
+                                <span class="pid">🔖 ${product.id}</span>
+                                <span class="badge ${expiryClass}" style="margin-left:6px;">${expiryBadge}</span>
+                            </div>
+                        </div>
+
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <div class="label">📅 生产日期</div>
+                                <div class="value">${formatDate(product.productionDate)}</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="label">⏳ 保质期至</div>
+                                <div class="value">${formatDate(product.expiryDate)}</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="label">⭐ 品质等级</div>
+                                <div class="value">${product.quality ? product.quality.grade : '未知'}</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="label">🏅 认证</div>
+                                <div class="value">${product.quality ? product.quality.certification : '暂无'}</div>
+                            </div>
+                        </div>
+
+                        <div class="manufacturer-card">
+                            <div class="m-name">🏭 ${product.manufacturer ? product.manufacturer.name : '未知厂商'}</div>
+                            <div class="m-detail">
+                                <span>📍 ${product.manufacturer ? product.manufacturer.address : '-'}</span>
+                                <span>📞 ${product.manufacturer ? product.manufacturer.contact : '-'}</span>
+                            </div>
+                        </div>
+
+                        ${qualityRows ? `
+                        <div style="margin-bottom:14px;">
+                            <div class="quality-grade">
+                                <span class="star">⭐</span> 品质等级：${product.quality.grade}
+                                <span style="margin-left:8px;">|</span>
+                                <span style="margin-left:8px;">🏅 ${product.quality.certification}</span>
+                            </div>
+                            <table class="quality-table">
+                                <thead>
+                                    <tr>
+                                        <th>检测项目</th>
+                                        <th>检测结果</th>
+                                        <th>判定</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${qualityRows}
+                                </tbody>
+                            </table>
+                        </div>
+                        ` : ''}
+
+                        ${timelineItems ? `
+                        <div style="margin-bottom:6px;">
+                            <h3 style="font-size:0.95rem;font-weight:700;margin-bottom:6px;color:var(--text);">
+                                🚚 全程溯源轨迹
+                            </h3>
+                            <div class="timeline">
+                                ${timelineItems}
+                            </div>
+                        </div>
+                        ` : ''}
+
+                        ${product.conclusion ? `
+                        <div class="conclusion-box">
+                            <div class="icon-circle">✓</div>
+                            <div class="conclusion-text">${product.conclusion}</div>
+                        </div>
+                        ` : ''}
+
+                        <!-- 新增：产品专属溯源二维码 -->
+                        <div class="qrcode-section">
+                            <div class="qrcode-title">
+                                <span>📱</span> 扫码查看溯源信息
+                            </div>
+                            <div class="qrcode-wrapper" id="qrcode-container"></div>
+                            <div class="qrcode-hint">
+                                扫描二维码即可快速追溯此产品
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                resultArea.innerHTML = html;
+            }
+
+            function checkUrlParams() {
+                const params = new URLSearchParams(window.location.search);
+                const pidFromUrl = params.get('pid') || params.get('id') || params.get('productId');
+                if (pidFromUrl) {
+                    console.log('🔗 从URL参数检测到产品ID:', pidFromUrl);
+                    setTimeout(() => {
+                        if (allProducts.length > 0) {
+                            displayProduct(pidFromUrl);
+                            tabSwitcher.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+                            const manualTab = tabSwitcher.querySelector('[data-tab="manual"]');
+                            if (manualTab) manualTab.classList.add('active');
+                            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+                            panelManual.classList.add('active');
+                            manualInput.value = pidFromUrl;
+                        }
+                    }, 800);
+                }
+
+                const hash = window.location.hash.replace('#', '').trim();
+                if (hash && /^[A-Za-z]+-\d+$/i.test(hash)) {
+                    console.log('🔗 从URL hash检测到产品ID:', hash);
+                    setTimeout(() => {
+                        if (allProducts.length > 0) {
+                            displayProduct(hash);
+                        }
+                    }, 800);
+                }
+            }
+
+            window.addEventListener('beforeunload', () => {
+                stopScanner();
+            });
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) {
+                    if (isScanning) {
+                        stopScanner();
+                        window._wasScanning = true;
+                    }
+                } else {
+                    if (window._wasScanning) {
+                        window._wasScanning = false;
+                        const scanPanelActive = panelScan.classList.contains('active');
+                        if (scanPanelActive) {
+                            startScanner();
+                        }
+                    }
+                }
+            });
+
+            async function init() {
+                console.log('🍽️  食品溯源系统初始化...');
+                showLoading();
+                const loaded = await loadProductData();
+                hideLoading();
+
+                if (allProducts.length > 0) {
+                    emptyState.querySelector('p strong').textContent = '暂无查询结果';
+                    emptyState.querySelector('p:last-child').textContent = '请扫描二维码或输入产品编号（如 PROD-004）';
+                }
+
+                checkUrlParams();
+
+                console.log('✅ 系统就绪。可用产品ID:', allProducts.map(p => p.id).join(', '));
+                if (!loaded) {
+                    console.log('💡 提示: 将product.json放在HTML同目录下即可加载真实数据');
+                }
+            }
+
+            window.startScanner = startScanner;
+            window.stopScanner = stopScanner;
+            window.switchCamera = switchCamera;
+            window.searchByManual = searchByManual;
+
+            init();
+        })();
+    </script>
+</body>
+</html>
